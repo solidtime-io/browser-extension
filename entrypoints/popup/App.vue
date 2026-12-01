@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { PrimaryButton } from "@solidtime/ui";
+import { PrimaryButton, SecondaryButton } from "@solidtime/ui";
 import {
     Cog6ToothIcon,
     ClipboardIcon,
     CheckIcon,
 } from "@heroicons/vue/16/solid";
-import { ref, watch, onMounted } from "vue";
-import { useQuery } from "@tanstack/vue-query";
+import { computed, ref, watch, onMounted } from "vue";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import {
     isLoggedIn,
     startOAuthFlow,
     logout,
     getRedirectUrl,
+    endpoint,
     accessToken,
     refreshToken,
 } from "../utils/oauth";
@@ -29,8 +30,15 @@ const copiedRedirectUrl = ref(false);
 
 const redirectUrl = getRedirectUrl();
 
+const queryClient = useQueryClient();
+
 // Fetch user data for timezone and week_start settings
-const { data: meResponse } = useQuery({
+const {
+    data: meResponse,
+    isError: meError,
+    failureCount: meFailureCount,
+    refetch: refetchMe,
+} = useQuery({
     queryKey: ["me"],
     queryFn: async () => {
         const client = apiClient();
@@ -38,6 +46,17 @@ const { data: meResponse } = useQuery({
     },
     enabled: isLoggedIn,
 });
+
+// Show a recovery screen instead of an endless spinner when the instance
+// cannot be reached (wrong URL, server down, offline)
+const meFailed = computed(
+    () => meError.value || meFailureCount.value >= 2,
+);
+
+async function retryMe() {
+    await queryClient.cancelQueries({ queryKey: ["me"], exact: true });
+    await refetchMe();
+}
 
 // Set up window functions for @solidtime/ui components
 watch(meResponse, () => {
@@ -78,7 +97,7 @@ async function handleLogin() {
 }
 
 async function handleLogout() {
-    await logout();
+    await logout(queryClient);
 }
 
 async function copyRedirectUrl() {
@@ -127,7 +146,31 @@ async function copyRedirectUrl() {
 
             <!-- Content - Time Entries -->
             <div class="flex-1 overflow-hidden">
-                <MainTimeEntryTable />
+                <div
+                    v-if="meFailed && !meResponse"
+                    class="h-full flex flex-col items-center justify-center space-y-4 px-6"
+                >
+                    <p class="text-text-primary font-medium text-sm">
+                        Could not connect to the server
+                    </p>
+                    <p
+                        class="text-center text-text-secondary text-sm max-w-sm break-all"
+                    >
+                        {{ endpoint }}
+                    </p>
+                    <div class="flex items-center space-x-2">
+                        <PrimaryButton @click="retryMe">Retry</PrimaryButton>
+                        <SecondaryButton
+                            @click="showInstanceSettingsModal = true"
+                        >
+                            Instance Settings
+                        </SecondaryButton>
+                        <SecondaryButton @click="handleLogout">
+                            Log out
+                        </SecondaryButton>
+                    </div>
+                </div>
+                <MainTimeEntryTable v-else />
             </div>
         </div>
 

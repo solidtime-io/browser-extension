@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useQuery } from "@tanstack/vue-query";
+import { useIsMutating, useQuery } from "@tanstack/vue-query";
 import { computed, onMounted, watch, watchEffect } from "vue";
 import {
     TimeEntryGroupedTable,
@@ -12,11 +12,16 @@ import {
     useMyMemberships,
     currentMembershipId,
 } from "../../utils/myMemberships";
-import { useTimer } from "../../utils/useTimer";
+import { getLastWorkTimeEntry, useTimer } from "../../utils/useTimer";
 import { useLiveTimer } from "../../utils/liveTimer";
-import { useCurrentTimeEntryUpdateMutation } from "../../utils/timeEntries";
-import { getCurrentTimeEntry } from "../../utils/timeEntries";
-import { emptyTimeEntry } from "../../utils/timeEntries";
+import {
+    emptyTimeEntry,
+    getCurrentTimeEntry,
+    useCurrentTimeEntryUpdateMutation,
+    useTimeEntriesDeleteMutation,
+    useTimeEntriesUpdateMutation,
+    useTimeEntryUpdateMutation,
+} from "../../utils/timeEntries";
 import { dayjs } from "../../utils/dayjs";
 import type {
     CreateClientBody,
@@ -133,41 +138,31 @@ async function createClient(clientData: CreateClientBody) {
     return response.data;
 }
 
-async function createTimeEntry(entry: Omit<CreateTimeEntryBody, "member_id">) {
-    const client = apiClient();
-    await client.createTimeEntry(
-        { ...entry, member_id: currentMembership.value!.id },
-        { params: { organization: currentOrganizationId.value! } },
-    );
+const timeEntryUpdate = useTimeEntryUpdateMutation();
+const timeEntriesUpdate = useTimeEntriesUpdateMutation();
+const timeEntriesDelete = useTimeEntriesDeleteMutation();
+
+function createTimeEntry(entry: Omit<CreateTimeEntryBody, "member_id">) {
+    timeEntryCreate.mutate({
+        ...entry,
+        member_id: currentMembershipId.value,
+    } as CreateTimeEntryBody);
 }
 
-async function updateTimeEntry(entry: TimeEntry) {
-    const client = apiClient();
-    await client.updateTimeEntry(entry, {
-        params: {
-            organization: currentOrganizationId.value!,
-            timeEntry: entry.id,
-        },
+function updateTimeEntry(entry: TimeEntry) {
+    timeEntryUpdate.mutate(entry);
+}
+
+function updateTimeEntries(ids: string[], changes: Partial<TimeEntry>) {
+    timeEntriesUpdate.mutate({
+        ids,
+        changes: changes as UpdateMultipleTimeEntriesChangeset,
     });
 }
 
-async function updateTimeEntries(ids: string[], changes: Partial<TimeEntry>) {
-    const client = apiClient();
-    await client.updateMultipleTimeEntries(
-        { ids, changes: changes as UpdateMultipleTimeEntriesChangeset },
-        { params: { organization: currentOrganizationId.value! } },
-    );
-}
-
-async function deleteTimeEntries(entries: TimeEntry[]) {
-    const client = apiClient();
-    for (const entry of entries) {
-        await client.deleteTimeEntry({
-            params: {
-                organization: currentOrganizationId.value!,
-                timeEntry: entry.id,
-            },
-        });
+function deleteTimeEntries(entries: TimeEntry[]) {
+    if (entries.length > 0) {
+        timeEntriesDelete.mutate(entries);
     }
 }
 
@@ -186,44 +181,73 @@ const canCreateProject = computed(() => {
 
 // Timer state (must be after timeEntriesResponse is defined)
 const { liveTimer, startLiveTimer, stopLiveTimer } = useLiveTimer();
-const { currentTimeEntry, lastTimeEntry, isActive, stopTimer, startTimer } =
-    useTimer();
+const {
+    currentTimeEntry,
+    lastTimeEntry,
+    isActive,
+    stopTimer,
+    startTimer,
+    timeEntryCreate,
+} = useTimer();
+
+const pendingTimeEntryMutations = useIsMutating({
+    predicate: (mutation) => mutation.options.scope?.id === "timeEntry",
+});
 
 // Fetch current time entry
 const {
     data: currentTimeEntryResponse,
     isError: currentTimeEntryResponseIsError,
+    dataUpdatedAt: currentTimeEntryUpdatedAt,
+    errorUpdatedAt: currentTimeEntryErrorUpdatedAt,
 } = useQuery({
     queryKey: ["currentTimeEntry"],
     queryFn: () => getCurrentTimeEntry(),
+    staleTime: 0, // Always refetch when the popup opens to catch external changes
+    // While time-entry mutations are in flight the server state is transiently
+    // behind, so don't fetch; the query refetches once the queue has drained
+    enabled: computed(() => pendingTimeEntryMutations.value === 0),
 });
 
-// Update lastTimeEntry when timeEntries change
+// Continue uses the latest work entry, never a break started elsewhere
 watch(
     () => timeEntriesResponse.value,
     () => {
-        const entries = timeEntriesResponse.value?.data;
-        if (entries?.[0]) {
-            lastTimeEntry.value = { ...entries[0] };
+        const lastWork = getLastWorkTimeEntry(
+            timeEntriesResponse.value?.data ?? [],
+        );
+        if (lastWork) {
+            lastTimeEntry.value = { ...lastWork };
         }
     },
 );
 
-watch(currentTimeEntryResponseIsError, () => {
+function reconcileCurrentTimeEntry() {
     if (currentTimeEntryResponseIsError.value) {
         // Only reset if we had a previously started timer (has an ID)
         // Don't reset if user is preparing a new time entry (no ID yet)
-        if (currentTimeEntry.value.id !== '') {
+        if (currentTimeEntry.value.id !== "") {
             currentTimeEntry.value = { ...emptyTimeEntry };
         }
+        return;
     }
-});
 
-watch(currentTimeEntryResponse, () => {
     if (currentTimeEntryResponse.value?.data) {
-        currentTimeEntry.value = { ...currentTimeEntryResponse.value?.data };
+        currentTimeEntry.value = { ...currentTimeEntryResponse.value.data };
+    } else if (currentTimeEntry.value.id !== "") {
+        // Server says no active time entry, but we have one locally
+        // (e.g. stopped from another app) — clear it
+        currentTimeEntry.value = { ...emptyTimeEntry };
     }
-});
+}
+
+// The timestamps bump on every fetch settle, even when structural sharing
+// keeps the data reference identical — a plain watch on the response would
+// miss a refetch that returns the same state
+watch(
+    [currentTimeEntryUpdatedAt, currentTimeEntryErrorUpdatedAt],
+    reconcileCurrentTimeEntry,
+);
 
 // Watch for active state changes and manage live timer
 watchEffect(() => {
