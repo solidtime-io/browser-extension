@@ -3,6 +3,13 @@ import "./style.css";
 import App from "./App.vue";
 import { VueQueryPlugin } from "@tanstack/vue-query";
 import { isAxiosError } from "axios";
+import { SolidtimeComposables } from "@solidtime/composables";
+import { apiClient } from "../utils/api";
+import {
+  currentMembershipId,
+  currentOrganizationId,
+  selectOrganization,
+} from "../utils/myMemberships";
 
 const MAX_RETRIES = 6;
 const HTTP_STATUS_TO_NOT_RETRY = [400, 401, 403, 404];
@@ -32,6 +39,13 @@ app.use(VueQueryPlugin, {
       },
     },
   },
+});
+
+app.use(SolidtimeComposables, {
+  apiClient,
+  currentOrganizationId,
+  currentMembershipId,
+  selectOrganization,
 });
 
 app.mount("#app");

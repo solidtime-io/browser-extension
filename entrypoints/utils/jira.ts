@@ -2,8 +2,7 @@
  * Jira-specific utilities for detecting issue pages and extracting issue information
  */
 
-import { apiClient } from "./api";
-import { getCurrentTimeEntry } from "./timeEntries";
+import { apiClient, getCurrentTimeEntry } from "./api";
 import type { CreateTimeEntryBody } from "@solidtime/api";
 import { accessToken } from "./oauth";
 import { dayjs } from "./dayjs";

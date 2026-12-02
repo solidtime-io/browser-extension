@@ -17,8 +17,9 @@
   },
   "dependencies": {
     "@heroicons/vue": "^2.2.0",
-    "@solidtime/api": "^0.0.6",
-    "@solidtime/ui": "^0.0.15",
+    "@solidtime/api": "^0.0.8",
+    "@solidtime/composables": "^0.0.1",
+    "@solidtime/ui": "^0.0.23",
     "@tanstack/vue-query": "^5.92.1",
     "@vueuse/core": "^12.5.0",
     "axios": "^1.13.2",
