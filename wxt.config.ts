@@ -30,5 +30,7 @@ export default defineConfig({
   },
   webExt: {
     disabled: false,
+    // Keep the dev browser's profile, so logins to Linear, Jira and Plane survive restarts
+    chromiumArgs: ["--user-data-dir=./.wxt/chrome-data"],
   },
 });
