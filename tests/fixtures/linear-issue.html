@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Minimal Linear issue page, built from the selectors entrypoints/utils/linear.ts relies on -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ENG-123 Fix login redirect loop</title>
+    <style>
+      body { margin: 0; font: 13px system-ui, sans-serif; }
+      #root { display: flex; height: 100vh; }
+      .issue { flex: 1; padding: 24px; }
+      .sidebar { width: 260px; padding: 16px; border-left: 1px solid #e6e6e6; display: flex; flex-direction: column; gap: 16px; }
+      .section-header span { color: #6b6f76; }
+      .detail-button { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px; }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <main class="issue">
+        <div role="textbox" aria-label="Issue title" contenteditable="true">Fix login redirect loop</div>
+        <div aria-label="Issue description" contenteditable="true">Steps to reproduce.</div>
+      </main>
+      <aside class="sidebar">
+        <div class="section">
+          <div class="section-header"><span class="label">Labels</span></div>
+          <div class="section-content"><div data-menu-open="false"><button class="detail-button"><span class="text">Add label</span></button></div></div>
+        </div>
+        <div class="section">
+          <div class="section-header"><span class="label">Cycle</span></div>
+          <div class="section-content"><div data-menu-open="false"><button class="detail-button"><span class="text">Add to cycle</span></button></div></div>
+        </div>
+        <div class="section">
+          <div class="section-header"><span class="label">Project</span></div>
+          <div class="section-content"><div data-menu-open="false"><button class="detail-button"><span class="text">Add to project</span></button></div></div>
+        </div>
+        <div class="section">
+          <div class="section-header"><span class="label">Milestone</span></div>
+          <div class="section-content"><div data-menu-open="false"><button class="detail-button"><span class="text">Add milestone</span></button></div></div>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>
