@@ -14,7 +14,10 @@ export const refreshToken = ref("");
 
 // Load tokens from chrome.storage on init
 async function loadTokens() {
-  const result = await browser.storage.local.get([
+  const result = await browser.storage.local.get<{
+    access_token?: string;
+    refresh_token?: string;
+  }>([
     "access_token",
     "refresh_token",
   ]);
@@ -26,10 +29,12 @@ async function loadTokens() {
 browser.storage.onChanged.addListener((changes, area) => {
   if (area === "local") {
     if (changes.access_token) {
-      accessToken.value = changes.access_token.newValue || "";
+      accessToken.value =
+        (changes.access_token.newValue as string | undefined) ?? "";
     }
     if (changes.refresh_token) {
-      refreshToken.value = changes.refresh_token.newValue || "";
+      refreshToken.value =
+        (changes.refresh_token.newValue as string | undefined) ?? "";
     }
   }
 });

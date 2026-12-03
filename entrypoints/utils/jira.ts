@@ -342,7 +342,10 @@ async function handleJiraTrackingClick(
       }
     } else {
       // Start new time entry
-      const storage = await browser.storage.local.get([
+      const storage = await browser.storage.local.get<{
+        current_organization_id?: string;
+        currentMembershipId?: string;
+      }>([
         "current_organization_id",
         "currentMembershipId",
       ]);
