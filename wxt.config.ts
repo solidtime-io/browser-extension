@@ -28,9 +28,12 @@ export default defineConfig({
     },
     browser_specific_settings: { gecko },
   },
+  // Load .output/chrome-mv3-dev once in your own Chrome, where you're logged in to
+  // Linear, Jira and Plane; it reconnects to this fixed address and reloads on changes
+  dev: {
+    server: { host: "127.0.0.1", port: 3001 },
+  },
   webExt: {
-    disabled: false,
-    // Keep the dev browser's profile, so logins to Linear, Jira and Plane survive restarts
-    chromiumArgs: ["--user-data-dir=./.wxt/chrome-data"],
+    disabled: true,
   },
 });
