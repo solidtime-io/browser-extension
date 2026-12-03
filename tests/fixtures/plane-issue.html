@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Minimal Plane work item page, built from the selectors entrypoints/utils/plane.ts relies on -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ENG-123 Fix login redirect loop - Plane</title>
+    <style>
+      body { margin: 0; font: 14px system-ui, sans-serif; }
+      .flex { display: flex; } .items-center { align-items: center; } .flex-wrap { flex-wrap: wrap; } .gap-2 { gap: 8px; }
+      .relative { position: relative; }
+      .whitespace-nowrap { white-space: nowrap; }
+      .border { border: 1px solid #e5e5e5; } .rounded { border-radius: 4px; } .px-3 { padding: 6px 12px; }
+      button { background: none; border: 0; padding: 0; }
+      textarea { width: 100%; font-size: 24px; border: 0; resize: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="h-full w-full overflow-hidden">
+      <div class="p-6">
+        <div class="flex items-center gap-2">
+          <span class="text-base font-medium cursor-pointer">ENG-123</span>
+        </div>
+        <textarea id="title-input" name="name">Fix login redirect loop</textarea>
+        <div class="flex items-center flex-wrap gap-2">
+          <div class="relative">
+            <button type="button" class="text-custom-text-300">
+              <div class="h-full w-min whitespace-nowrap flex items-center gap-2 border border-custom-border-200 rounded px-3 py-1.5 cursor-pointer">
+                <span class="text-sm font-medium">Add sub-work item</span>
+              </div>
+            </button>
+          </div>
+          <div class="relative">
+            <button type="button" class="text-custom-text-300">
+              <div class="h-full w-min whitespace-nowrap flex items-center gap-2 border border-custom-border-200 rounded px-3 py-1.5 cursor-pointer">
+                <span class="text-sm font-medium">Add relation</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
