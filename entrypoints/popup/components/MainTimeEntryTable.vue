@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useQuery } from "@tanstack/vue-query";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, onMounted, watch, watchEffect } from "vue";
 import {
     TimeEntryGroupedTable,
@@ -7,16 +7,27 @@ import {
     TimeTrackerControls,
     TimeTrackerRunningInDifferentOrganizationOverlay,
 } from "@solidtime/ui";
+import {
+    getLastWorkTimeEntry,
+    queryKeys,
+    useClientsQuery,
+    useCurrentTimeEntrySync,
+    useCurrentTimeEntryUpdateMutation,
+    useProjectsQuery,
+    useTagsQuery,
+    useTasksQuery,
+    useTimeEntriesDeleteMutation,
+    useTimeEntriesUpdateMutation,
+    useTimeEntryUpdateMutation,
+    useTimer,
+} from "@solidtime/composables";
 import { apiClient } from "../../utils/api";
 import {
     useMyMemberships,
     currentMembershipId,
+    selectOrganization,
 } from "../../utils/myMemberships";
-import { useTimer } from "../../utils/useTimer";
 import { useLiveTimer } from "../../utils/liveTimer";
-import { useCurrentTimeEntryUpdateMutation } from "../../utils/timeEntries";
-import { getCurrentTimeEntry } from "../../utils/timeEntries";
-import { emptyTimeEntry } from "../../utils/timeEntries";
 import { dayjs } from "../../utils/dayjs";
 import type {
     CreateClientBody,
@@ -26,11 +37,12 @@ import type {
     UpdateMultipleTimeEntriesChangeset,
 } from "@solidtime/api";
 
-// Use shared memberships state
-const { currentOrganizationId, currentMembership, memberships } =
-    useMyMemberships();
+const queryClient = useQueryClient();
 
-// Fetch time entries
+// Use shared memberships state
+const { currentOrganizationId, currentMembership } = useMyMemberships();
+
+// Fetch the latest time entries
 const { data: timeEntriesResponse } = useQuery({
     queryKey: ["timeEntries", currentOrganizationId],
     queryFn: async () => {
@@ -40,7 +52,7 @@ const { data: timeEntriesResponse } = useQuery({
             queries: {
                 member_id: currentMembership.value!.id,
                 limit: 50,
-                only_full_dates: true,
+                only_full_dates: "true",
             },
         });
     },
@@ -51,61 +63,11 @@ const { data: timeEntriesResponse } = useQuery({
 
 const timeEntries = computed(() => timeEntriesResponse.value?.data ?? []);
 
-// Fetch projects
-const { data: projectsResponse } = useQuery({
-    queryKey: ["projects", currentOrganizationId],
-    queryFn: async () => {
-        const client = apiClient();
-        return await client.getProjects({
-            params: { organization: currentOrganizationId.value! },
-        });
-    },
-    enabled: computed(() => !!currentOrganizationId.value),
-});
-
-const projects = computed(() => projectsResponse.value?.data ?? []);
-
-// Fetch tasks
-const { data: tasksResponse } = useQuery({
-    queryKey: ["tasks", currentOrganizationId],
-    queryFn: async () => {
-        const client = apiClient();
-        return await client.getTasks({
-            params: { organization: currentOrganizationId.value! },
-        });
-    },
-    enabled: computed(() => !!currentOrganizationId.value),
-});
-
-const tasks = computed(() => tasksResponse.value?.data ?? []);
-
-// Fetch tags
-const { data: tagsResponse } = useQuery({
-    queryKey: ["tags", currentOrganizationId],
-    queryFn: async () => {
-        const client = apiClient();
-        return await client.getTags({
-            params: { organization: currentOrganizationId.value! },
-        });
-    },
-    enabled: computed(() => !!currentOrganizationId.value),
-});
-
-const tags = computed(() => tagsResponse.value?.data ?? []);
-
-// Fetch clients
-const { data: clientsResponse } = useQuery({
-    queryKey: ["clients", currentOrganizationId],
-    queryFn: async () => {
-        const client = apiClient();
-        return await client.getClients({
-            params: { organization: currentOrganizationId.value! },
-        });
-    },
-    enabled: computed(() => !!currentOrganizationId.value),
-});
-
-const clients = computed(() => clientsResponse.value?.data ?? []);
+// Every page of projects, tasks, tags and clients
+const { projects } = useProjectsQuery();
+const { tasks } = useTasksQuery();
+const { tags } = useTagsQuery();
+const { clients } = useClientsQuery();
 
 // Mutations
 async function createTag(name: string) {
@@ -114,6 +76,9 @@ async function createTag(name: string) {
         { name },
         { params: { organization: currentOrganizationId.value! } },
     );
+    await queryClient.invalidateQueries({
+        queryKey: queryKeys.tags(currentOrganizationId.value),
+    });
     return response.data;
 }
 
@@ -121,6 +86,9 @@ async function createProject(project: CreateProjectBody) {
     const client = apiClient();
     const response = await client.createProject(project, {
         params: { organization: currentOrganizationId.value! },
+    });
+    await queryClient.invalidateQueries({
+        queryKey: queryKeys.projects(currentOrganizationId.value),
     });
     return response.data;
 }
@@ -130,44 +98,37 @@ async function createClient(clientData: CreateClientBody) {
     const response = await client.createClient(clientData, {
         params: { organization: currentOrganizationId.value! },
     });
+    await queryClient.invalidateQueries({
+        queryKey: queryKeys.clients(currentOrganizationId.value),
+    });
     return response.data;
 }
 
-async function createTimeEntry(entry: Omit<CreateTimeEntryBody, "member_id">) {
-    const client = apiClient();
-    await client.createTimeEntry(
-        { ...entry, member_id: currentMembership.value!.id },
-        { params: { organization: currentOrganizationId.value! } },
-    );
+const timeEntryUpdate = useTimeEntryUpdateMutation();
+const timeEntriesUpdate = useTimeEntriesUpdateMutation();
+const timeEntriesDelete = useTimeEntriesDeleteMutation();
+
+function createTimeEntry(entry: Omit<CreateTimeEntryBody, "member_id">) {
+    timeEntryCreate.mutate({
+        ...entry,
+        member_id: currentMembershipId.value,
+    } as CreateTimeEntryBody);
 }
 
-async function updateTimeEntry(entry: TimeEntry) {
-    const client = apiClient();
-    await client.updateTimeEntry(entry, {
-        params: {
-            organization: currentOrganizationId.value!,
-            timeEntry: entry.id,
-        },
+function updateTimeEntry(entry: TimeEntry) {
+    timeEntryUpdate.mutate(entry);
+}
+
+function updateTimeEntries(ids: string[], changes: Partial<TimeEntry>) {
+    timeEntriesUpdate.mutate({
+        ids,
+        changes: changes as UpdateMultipleTimeEntriesChangeset,
     });
 }
 
-async function updateTimeEntries(ids: string[], changes: Partial<TimeEntry>) {
-    const client = apiClient();
-    await client.updateMultipleTimeEntries(
-        { ids, changes: changes as UpdateMultipleTimeEntriesChangeset },
-        { params: { organization: currentOrganizationId.value! } },
-    );
-}
-
-async function deleteTimeEntries(entries: TimeEntry[]) {
-    const client = apiClient();
-    for (const entry of entries) {
-        await client.deleteTimeEntry({
-            params: {
-                organization: currentOrganizationId.value!,
-                timeEntry: entry.id,
-            },
-        });
+function deleteTimeEntries(entries: TimeEntry[]) {
+    if (entries.length > 0) {
+        timeEntriesDelete.mutate(entries);
     }
 }
 
@@ -179,51 +140,44 @@ const selectedTimeEntries = computed({
 const currency = computed(
     () => currentMembership.value?.organization?.currency ?? "USD",
 );
+const organizationBillableRate = computed(
+    () =>
+        (currentMembership.value?.organization?.billable_rate as
+            | number
+            | null) ?? null,
+);
 const canCreateProject = computed(() => {
     const role = currentMembership.value?.role;
     return role === "admin" || role === "owner" || role === "manager";
 });
 
-// Timer state (must be after timeEntriesResponse is defined)
+// Timer state
 const { liveTimer, startLiveTimer, stopLiveTimer } = useLiveTimer();
-const { currentTimeEntry, lastTimeEntry, isActive, stopTimer, startTimer } =
-    useTimer();
-
-// Fetch current time entry
 const {
-    data: currentTimeEntryResponse,
-    isError: currentTimeEntryResponseIsError,
-} = useQuery({
-    queryKey: ["currentTimeEntry"],
-    queryFn: () => getCurrentTimeEntry(),
-});
+    currentTimeEntry,
+    lastTimeEntry,
+    isActive,
+    stopTimer,
+    startTimer,
+    timeEntryCreate,
+} = useTimer();
 
-// Update lastTimeEntry when timeEntries change
+// Keeps the running entry in sync with the server, e.g. when it was started
+// or stopped in another app
+useCurrentTimeEntrySync();
+
+// Continue uses the latest work entry, never a break started elsewhere
 watch(
     () => timeEntriesResponse.value,
     () => {
-        const entries = timeEntriesResponse.value?.data;
-        if (entries?.[0]) {
-            lastTimeEntry.value = { ...entries[0] };
+        const lastWork = getLastWorkTimeEntry(
+            timeEntriesResponse.value?.data ?? [],
+        );
+        if (lastWork) {
+            lastTimeEntry.value = { ...lastWork };
         }
     },
 );
-
-watch(currentTimeEntryResponseIsError, () => {
-    if (currentTimeEntryResponseIsError.value) {
-        // Only reset if we had a previously started timer (has an ID)
-        // Don't reset if user is preparing a new time entry (no ID yet)
-        if (currentTimeEntry.value.id !== '') {
-            currentTimeEntry.value = { ...emptyTimeEntry };
-        }
-    }
-});
-
-watch(currentTimeEntryResponse, () => {
-    if (currentTimeEntryResponse.value?.data) {
-        currentTimeEntry.value = { ...currentTimeEntryResponse.value?.data };
-    }
-});
 
 // Watch for active state changes and manage live timer
 watchEffect(() => {
@@ -247,14 +201,7 @@ function updateCurrentTimeEntry() {
 }
 
 function switchOrganization() {
-    const newMembershipId = memberships.value.find(
-        (membership) =>
-            membership.organization.id ===
-            currentTimeEntry.value.organization_id,
-    )?.id;
-    if (newMembershipId) {
-        currentMembershipId.value = newMembershipId;
-    }
+    selectOrganization(currentTimeEntry.value.organization_id);
 }
 </script>
 
@@ -288,6 +235,7 @@ function switchOrganization() {
                     :createTag="createTag"
                     :isActive="isActive"
                     :currency="currency"
+                    :organizationBillableRate="organizationBillableRate"
                     :timeEntries="timeEntries"
                     @start-live-timer="startLiveTimer"
                     @stop-live-timer="stopLiveTimer"
@@ -314,6 +262,7 @@ function switchOrganization() {
                     :createProject="createProject"
                     :createClient="createClient"
                     :currency="currency"
+                    :organizationBillableRate="organizationBillableRate"
                     :enableEstimatedTime="false"
                     :canCreateProject="canCreateProject"
                 />
