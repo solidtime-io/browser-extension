@@ -68,6 +68,10 @@ npm run build
 npm run build:firefox
 ```
 
+### Release
+
+Push a version tag, for example `git tag v0.0.9 && git push origin v0.0.9`. The release workflow takes the version from the tag (the `0.0.0` in `package.json` is a placeholder) and submits to the Chrome Web Store and Firefox Add-ons once the run is approved.
+
 ## License
 
 See the main [Solidtime repository](https://github.com/solidtime-io/solidtime) for license information.
