@@ -19,14 +19,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24.x'
-      - name: Check the tag matches package.json
-        run: |
-          version=$(node -p "require('./package.json').version")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME doesn't match package.json version $version"
-            exit 1
-          fi
       - run: npm ci
+      # The tag is the version, so package.json doesn't need bumping first
+      - run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
       # Builds Chrome and Firefox, plus the sources zip Firefox Add-ons requires
       - run: npm run zip
       - run: npm run zip:firefox
