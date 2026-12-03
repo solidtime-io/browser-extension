@@ -1,42 +1,63 @@
 <!doctype html>
-<!-- Minimal Linear issue page, built from the selectors entrypoints/utils/linear.ts relies on -->
-<html lang="en">
+<!--
+  Linear issue page captured on 2026-12-03, reduced to the parts the content
+  script reads: the issue title editor and the properties sidebar. Markup and
+  class names are Linear's; names, avatars, links, inline styles, SVG paths and
+  the issue content were removed or replaced with fake data.
+-->
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <title>ENG-123 Fix login redirect loop</title>
-    <style>
-      body { margin: 0; font: 13px system-ui, sans-serif; }
-      #root { display: flex; height: 100vh; }
-      .issue { flex: 1; padding: 24px; }
-      .sidebar { width: 260px; padding: 16px; border-left: 1px solid #e6e6e6; display: flex; flex-direction: column; gap: 16px; }
-      .section-header span { color: #6b6f76; }
-      .detail-button { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px; }
-    </style>
   </head>
-  <body>
+  <body class="content-loaded is-bootstrapped loaded">
     <div id="root">
-      <main class="issue">
-        <div role="textbox" aria-label="Issue title" contenteditable="true">Fix login redirect loop</div>
-        <div aria-label="Issue description" contenteditable="true">Steps to reproduce.</div>
-      </main>
-      <aside class="sidebar">
-        <div class="section">
-          <div class="section-header"><span class="label">Labels</span></div>
-          <div class="section-content"><div data-menu-open="false"><button class="detail-button"><span class="text">Add label</span></button></div></div>
-        </div>
-        <div class="section">
-          <div class="section-header"><span class="label">Cycle</span></div>
-          <div class="section-content"><div data-menu-open="false"><button class="detail-button"><span class="text">Add to cycle</span></button></div></div>
-        </div>
-        <div class="section">
-          <div class="section-header"><span class="label">Project</span></div>
-          <div class="section-content"><div data-menu-open="false"><button class="detail-button"><span class="text">Add to project</span></button></div></div>
-        </div>
-        <div class="section">
-          <div class="section-header"><span class="label">Milestone</span></div>
-          <div class="section-content"><div data-menu-open="false"><button class="detail-button"><span class="text">Add milestone</span></button></div></div>
-        </div>
-      </aside>
+      <div id="mainLayoutContainer" class="sx-78zum5 sx-131h156 sx-dt5ytf sx-h8yej3">
+        <main class="sx-78zum5 sx-131h156 sx-dt5ytf sx-1isitws sx-euugli sx-1n2onr6 section-to-print">
+          <div data-view-id="issue-view" class="sx-vx4679 sx-dt5ytf sx-12h1iku sx-1vns45l sx-jbqb8w sx-2lwn1j">
+            <div class="sx-1yrsyyn sx-10b6aqq sx-1e56ztr sx-g87l8a sx-1y4uxhr">
+              <div class="sx-1hx0egp sx-1nzvdvg sx-zvyxwz _sharedEditorRoot_1qkz4_2 _hideProseMirrorSeparator_1qkz4_48">
+                <div contenteditable="true" spellcheck="true" role="textbox" aria-readonly="false" aria-multiline="false" aria-label="Issue title" translate="no" class="ProseMirror editor sx-o45ghp sx-1ed109x sx-hfnvfx"><p class="text-node">Fix login redirect loop</p></div>
+              </div>
+            </div>
+            <div data-editor-container="">
+              <div contenteditable="true" role="textbox" aria-multiline="true" aria-label="Issue description" translate="no" class="ProseMirror editor sx-o45ghp show-inline-comments"><p class="text-node">Steps to reproduce.</p></div>
+            </div>
+          </div>
+          <div class="sx-jp7ctv">
+            <div data-contextual-menu="true" class="sx-5yr21d sx-1k3v4rp sx-1lliihq sx-bjcvb9">
+              <div class="sx-7wzq59 sx-13vifvy sx-1y8v6su sx-euugli sx-eecqs8 sx-1lliihq sx-bjcvb9">
+                <div class="sx-1n2onr6 sx-78zum5 sx-1okw0bk sx-5yr21d sx-2lwn1j sx-h8yej3">
+                  <div class="sx-h8yej3 sx-2lah0s sx-ei5kxi sx-1xpa7k sx-uzjt68 sx-1uhho1l sx-10wlt62 sx-6ikm8r sx-24f09q">
+                    <div class="sx-78zum5 sx-dt5ytf sx-98rzlu sx-2lwn1j">
+                      <div class="sx-exx8yu sx-1xpa7k sx-1a8lsjc sx-up0pd7 sx-6wrskw sx-ieb3on sx-zboxd6">
+                        <div class="sx-78zum5 sx-6s0dn4 sx-1qx5ct2"><h3 class="sx-1j61x8r sx-ggjnk3 sx-1srpx65 sx-11mg1s0 sx-t3l3uh sx-13jp3wb sx-3d248p sx-1wuuqhr sx-dpxx8g sc2sx-Text-c50a30fa">Properties</h3></div>
+                        <div data-details-pane-section-content="true" class="sx-78zum5 sx-dt5ytf sx-167g77z sx-z9dl7a sx-j9uezu sx-pf9j6y sx-1120s5i sx-h9i6ac sx-1y7amh sx-1jyxor1 _sectionContent_17i83_5">
+                          <div class="sx-78zum5 sx-dt5ytf sx-h8yej3"><div class="sx-78zum5 sx-vx4679 sx-1q0g3np sx-18d9i69 sx-iz41ja sx-9j8qe6 sc2sx-Flex-d11c8f6e"><div data-menu-open="false" class="sx-78zum5 sx-vx4679 sx-1q0g3np sc2sx-Flex-d11c8f6e _tooltipTriggerContent_1et26_1"><button tabindex="0" data-detail-button="true" class="sx-jyslct sx-18o3ruo sx-1717udv sx-jb2p0i _detailButton_uye7c_1"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"></svg><span class="sx-1j61x8r sx-ggjnk3 sx-1srpx65 sx-11mg1s0 sx-uxw1ft sx-b3r6kr sx-lyipyv sc2sx-Text-c50a30fa">In Progress</span></button></div></div></div>
+                          <div class="sx-78zum5 sx-vx4679 sx-1q0g3np sx-18d9i69 sx-iz41ja sx-9j8qe6 sc2sx-Flex-d11c8f6e"><div data-menu-open="false" class="sx-78zum5 sx-vx4679 sx-1q0g3np sc2sx-Flex-d11c8f6e _tooltipTriggerContent_1et26_1"><button tabindex="0" data-detail-button="true" class="sx-jyslct sx-18o3ruo sx-1717udv sx-jb2p0i _detailButton_uye7c_1"><svg aria-label="High Priority" width="16" height="16" viewBox="0 0 16 16"></svg><span class="sx-1j61x8r sx-ggjnk3 sx-1srpx65 sx-11mg1s0 sx-uxw1ft sx-b3r6kr sx-lyipyv sc2sx-Text-c50a30fa">High</span></button></div></div>
+                          <div class="sx-78zum5 sx-dt5ytf sx-h8yej3"><div class="sx-78zum5 sx-vx4679 sx-1q0g3np sx-18d9i69 sx-iz41ja sx-9j8qe6 sc2sx-Flex-d11c8f6e"><div class="sx-78zum5 sx-vx4679 sx-1q0g3np sx-6s0dn4 sx-euugli sx-h8yej3 sx-1lbkb44 sc2sx-Flex-d11c8f6e _container_uye7c_10"><div data-menu-open="false" class="sx-78zum5 sx-vx4679 sx-1q0g3np sc2sx-Flex-d11c8f6e _tooltipTriggerContent_1et26_1"><button tabindex="0" data-detail-button="true" class="sx-jyslct sx-18o3ruo sx-1717udv sx-jb2p0i _detailButton_uye7c_1"><div class="sx-78zum5 sx-1n2onr6 sx-6s0dn4 sx-l56j7k sx-14ju556 sx-2lah0s"><div aria-label="Alex Example" class="sx-78zum5 sx-16rqkct sx-h8yej3 sx-5yr21d">AE</div></div><span class="sx-1j61x8r sx-ggjnk3 sx-1srpx65 sx-11mg1s0 sx-uxw1ft sx-b3r6kr sx-lyipyv sx-3nfvp2 sx-6s0dn4 sx-17d4w8g sc2sx-Text-c50a30fa"><span class="sx-uxw1ft sx-b3r6kr sx-lyipyv sx-euugli">Alex Example</span></span></button></div></div></div></div>
+                        </div>
+                      </div>
+                      <div class="sx-exx8yu sx-1xpa7k sx-1a8lsjc sx-up0pd7 sx-6wrskw sx-ieb3on sx-zboxd6">
+                        <div class="sx-78zum5 sx-6s0dn4 sx-1qx5ct2"><h3 class="sx-1j61x8r sx-ggjnk3 sx-1srpx65 sx-11mg1s0 sx-t3l3uh sx-13jp3wb sx-3d248p sx-1wuuqhr sx-dpxx8g sc2sx-Text-c50a30fa">Labels</h3></div>
+                        <div data-details-pane-section-content="true" class="sx-78zum5 sx-dt5ytf sx-167g77z sx-z9dl7a sx-j9uezu sx-pf9j6y sx-1120s5i sx-h9i6ac sx-1y7amh sx-1jyxor1 _sectionContent_17i83_5">
+                          <div data-menu-open="false" class="sx-78zum5 sx-vx4679 sx-1q0g3np sc2sx-Flex-d11c8f6e _tooltipTriggerContent_1et26_1"><div class="sx-78zum5 sx-vx4679 sx-1q0g3np sx-1cy8zhl sx-h8yej3 sx-1a02dak sx-17d4w8g sc2sx-Flex-d11c8f6e" aria-label="Add labels"><div class="sx-78zum5 sx-vx4679 sx-1q0g3np sc2sx-Flex-d11c8f6e"><div data-menu-open="false" class="sx-78zum5 sx-vx4679 sx-1q0g3np sc2sx-Flex-d11c8f6e _tooltipTriggerContent_1et26_1"><button tabindex="0" data-detail-button="true" aria-label="Add labels" class="sx-jyslct sx-18o3ruo sx-1717udv sx-jb2p0i _detailButton_uye7c_1"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"></svg><span class="sx-1j61x8r sx-ggjnk3 sx-1srpx65 sx-11mg1s0 sx-uxw1ft sx-b3r6kr sx-lyipyv sc2sx-Text-c50a30fa">Add label</span></button></div></div></div></div>
+                        </div>
+                      </div>
+                      <div class="sx-exx8yu sx-1xpa7k sx-1a8lsjc sx-up0pd7 sx-6wrskw sx-ieb3on sx-zboxd6">
+                        <div class="sx-78zum5 sx-6s0dn4 sx-1qx5ct2"><h3 class="sx-1j61x8r sx-ggjnk3 sx-1srpx65 sx-11mg1s0 sx-t3l3uh sx-13jp3wb sx-3d248p sx-1wuuqhr sx-dpxx8g sc2sx-Text-c50a30fa">Project</h3></div>
+                        <div data-details-pane-section-content="true" class="sx-78zum5 sx-dt5ytf sx-167g77z sx-z9dl7a sx-j9uezu sx-pf9j6y sx-1120s5i sx-h9i6ac sx-1y7amh sx-1jyxor1 _sectionContent_17i83_5">
+                          <div class="sx-78zum5 sx-vx4679 sx-1q0g3np sx-6s0dn4 sx-euugli sx-h8yej3 sx-y13l1i sc2sx-Flex-d11c8f6e _container_uye7c_10"><div data-menu-open="false" class="sx-78zum5 sx-vx4679 sx-1q0g3np sc2sx-Flex-d11c8f6e _tooltipTriggerContent_1et26_1"><button tabindex="0" data-detail-button="true" class="sx-jyslct sx-18o3ruo sx-1717udv sx-jb2p0i _detailButton_uye7c_1"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><use href="#Project"></use></svg><span class="sx-1j61x8r sx-ggjnk3 sx-1srpx65 sx-11mg1s0 sx-uxw1ft sx-b3r6kr sx-lyipyv sc2sx-Text-c50a30fa">Add to project</span></button></div></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
   </body>
 </html>

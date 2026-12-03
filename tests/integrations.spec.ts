@@ -33,6 +33,8 @@ interface Integration {
   button: string;
   // Jira and Plane render a second button when it's clicked, see the test below
   knownDuplicateBug: boolean;
+  // Set when the integration no longer finds its place on the real page
+  knownBrokenBug?: string;
   // The element the button has to end up in, and what it should come right after
   expectPlacement: (page: Page) => Promise<void>;
 }
@@ -46,12 +48,14 @@ const integrations: Integration[] = [
     urlPattern: "https://linear.app/**",
     button: "#solidtime-start-tracking-btn",
     knownDuplicateBug: false,
+    knownBrokenBug:
+      "findPropertiesSidebar looks for <span> labels, but Linear now renders the sidebar labels as <h3>, so the button never appears",
     expectPlacement: async (page) => {
       const section = page.locator("#solidtime-time-tracking-section");
       await expect(section).toHaveCount(1);
-      await expect(section.locator("xpath=..")).toHaveClass(/sidebar/);
+      await expect(section.locator("xpath=..")).toContainText("Labels");
       await expect(
-        section.locator("xpath=preceding-sibling::*[1]//span").first(),
+        section.locator("xpath=preceding-sibling::*[1]//h3").first(),
       ).toHaveText("Project");
     },
   },
@@ -200,6 +204,7 @@ for (const integration of integrations) {
 
     // Depends on api so the fake solidtime API is in place before the page loads
     test.beforeEach(async ({ context, api }) => {
+      test.fail(!!integration.knownBrokenBug, integration.knownBrokenBug);
       await context.route(integration.urlPattern, (route) =>
         route.fulfill({
           contentType: "text/html",
