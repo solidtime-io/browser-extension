@@ -1,43 +1,72 @@
-name: Build/release Browser Extension
+name: Release
 
 on:
   push:
     tags:
       - 'v*.*.*'
 
+permissions:
+  contents: read
+
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v4
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: 20
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Chrome extension
-        run: npm run build
-
-      - name: Build Firefox extension
-        run: npm run build:firefox
-
-      - name: Package Chrome extension
-        run: npm run zip
-
-      - name: Package Firefox extension
-        run: npm run zip:firefox
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v1
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
-          draft: true
-          files: |
-            .output/*.zip
+          node-version: '24.x'
+      - name: Check the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match package.json version $version"
+            exit 1
+          fi
+      - run: npm ci
+      # Builds Chrome and Firefox, plus the sources zip Firefox Add-ons requires
+      - run: npm run zip
+      - run: npm run zip:firefox
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extension
+          path: .output/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Holds the store credentials and requires an approval before running
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: extension
+          path: .output
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+      - name: Submit to the Chrome Web Store and Firefox Add-ons
+        run: |
+          npx --yes publish-browser-extension@3 \
+            --chrome-zip .output/*-chrome.zip \
+            --firefox-zip .output/*-firefox.zip \
+            --firefox-sources-zip .output/*-sources.zip
         env:
-          GITHUB_TOKEN: ${{ secrets.SECRET_GITHUB_TOKEN }}
+          CHROME_EXTENSION_ID: hpanifeankiobmgbemnhjmhpjeebdhdd
+          CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+          CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+          CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+          FIREFOX_EXTENSION_ID: hello@solidtime.io
+          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+      - uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: .output/*.zip
