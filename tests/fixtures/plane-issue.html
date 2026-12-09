@@ -1,0 +1,60 @@
+<!doctype html>
+<!--
+  Plane work item page captured on 2026-12-09, reduced to the parts the content
+  script reads: the observer root, the title textarea and the actions toolbar.
+  Markup and class names are Plane's; links, SVG paths, the workspace and the
+  work item content were removed or replaced with fake data. #root is added for
+  the navigation test.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ENG-123 Fix login redirect loop - Plane</title>
+  </head>
+  <body>
+    <div id="root">
+      <div class="w-full h-full overflow-hidden relative">
+        <div class="flex flex-col relative size-full overflow-hidden bg-canvas transition-all ease-in-out duration-300">
+          <div class="relative flex size-full overflow-hidden">
+            <div class="relative size-full pb-2 pr-2 flex-grow transition-all ease-in-out duration-300 overflow-hidden pl-0">
+              <div class="relative flex flex-col h-full w-full overflow-hidden rounded-lg border border-subtle">
+                <div class="relative flex size-full overflow-hidden">
+                  <main id="main-content" class="relative flex h-full w-full flex-col overflow-hidden bg-surface-1">
+                    <div class="px-0 flex h-full w-full flex-col overflow-y-hidden relative overflow-x-hidden">
+                      <div class="relative flex h-full w-full overflow-hidden">
+                        <div class="h-full flex-1 min-w-0 overflow-y-auto px-8 py-6">
+                          <div class="flex flex-col gap-4 pb-6">
+                            <div class="flex flex-col gap-5">
+                              <div class="flex flex-col gap-1.5">
+                                <div class="relative flex [&amp;_textarea]:block [&amp;_textarea]:px-3 [&amp;_textarea]:text-h3-semibold -ml-3">
+                                  <textarea class="scrollbar-sm resize-none overflow-y-auto bg-transparent text-primary outline-none placeholder:text-placeholder disabled:cursor-not-allowed disabled:text-disabled text-body-md-regular min-w-0 flex-1 leading-tight" id="title-input" rows="1" placeholder="Work item title" aria-label="Work item title">Fix login redirect loop</textarea>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="flex flex-col gap-6">
+                              <div class="py-1">
+                                <div class="inline-flex w-fit rounded-lg border border-subtle bg-layer-1">
+                              <div class="py-1 px-1.5 flex w-fit items-center gap-2 p-1.5 text-secondary" role="toolbar" aria-label="Actions">
+                                <div class="flex items-center gap-2" role="group"><button type="button" class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md bg-layer-transparent text-icon-secondary outline-none not-disabled:not-data-disabled:hover:bg-layer-transparent-hover not-disabled:not-data-disabled:active:bg-layer-transparent-active focus-visible:ring-2 focus-visible:ring-accent-strong data-pressed:bg-layer-transparent-selected disabled:cursor-not-allowed disabled:text-icon-disabled data-disabled:cursor-not-allowed data-disabled:text-icon-disabled disabled:data-pressed:bg-layer-transparent disabled:data-pressed:text-icon-disabled data-disabled:data-pressed:bg-layer-transparent data-disabled:data-pressed:text-icon-disabled h-(--control-height-md) [--node-size:var(--control-glyph-md)] gap-(--control-gap-md) px-(--control-padding-x-md)" tabindex="0" id="base-ui-_r_h3_" aria-label="Add sub-work item"><svg class="shrink-0 h-3.5 w-3.5 shrink-0" width="1em" height="1em" viewBox="0 0 16 16"></svg><span class="text-body-xs-medium">Add sub-work item</span></button></div>
+                                <div class="h-3.5 w-0 shrink-0 border-s-sm border-subtle" role="separator"></div>
+                                <div class="flex items-center gap-2" role="group"><button type="button" class="group inline-flex shrink-0 cursor-pointer items-center justify-between bg-layer-transparent text-secondary outline-none not-disabled:not-data-disabled:hover:bg-layer-transparent-hover not-disabled:not-data-disabled:active:bg-layer-transparent-active focus-visible:ring-2 focus-visible:ring-accent-strong data-popup-open:bg-layer-transparent-selected disabled:cursor-not-allowed disabled:text-disabled data-disabled:cursor-not-allowed data-disabled:text-disabled h-(--control-height-md) min-w-12 gap-(--control-gap-md) rounded-(--control-radius-md) px-(--control-padding-x-md) [--node-size:var(--control-glyph-md)]" tabindex="-1" id="base-ui-_r_ha_" aria-label="Add dependency"><svg class="h-3.5 w-3.5 shrink-0" width="16" height="16" viewBox="0 0 16 16"></svg><span class="inline-flex transition-transform duration-200 group-aria-expanded:rotate-180"><span class="inline-flex shrink-0 items-center justify-center [&amp;&gt;img]:size-(--node-size) [&amp;&gt;svg]:size-(--node-size) text-icon-secondary group-has-[:disabled]/control:text-icon-disabled group-data-disabled/control:text-icon-disabled"><svg class="shrink-0" width="1em" height="1em" viewBox="0 0 16 16"></svg></span></span></button><button type="button" class="group inline-flex shrink-0 cursor-pointer items-center justify-between bg-layer-transparent text-secondary outline-none not-disabled:not-data-disabled:hover:bg-layer-transparent-hover not-disabled:not-data-disabled:active:bg-layer-transparent-active focus-visible:ring-2 focus-visible:ring-accent-strong data-popup-open:bg-layer-transparent-selected disabled:cursor-not-allowed disabled:text-disabled data-disabled:cursor-not-allowed data-disabled:text-disabled h-(--control-height-md) min-w-12 gap-(--control-gap-md) rounded-(--control-radius-md) px-(--control-padding-x-md) [--node-size:var(--control-glyph-md)]" tabindex="-1" id="base-ui-_r_hi_" aria-label="Add relation"><svg class="shrink-0 h-3.5 w-3.5 shrink-0" width="1em" height="1em" viewBox="0 0 16 16"></svg><span class="inline-flex transition-transform duration-200 group-aria-expanded:rotate-180"><span class="inline-flex shrink-0 items-center justify-center [&amp;&gt;img]:size-(--node-size) [&amp;&gt;svg]:size-(--node-size) text-icon-secondary group-has-[:disabled]/control:text-icon-disabled group-data-disabled/control:text-icon-disabled"><svg class="shrink-0" width="1em" height="1em" viewBox="0 0 16 16"></svg></span></span></button></div>
+                                <div class="h-3.5 w-0 shrink-0 border-s-sm border-subtle" role="separator"></div>
+                                <div class="flex items-center gap-2" role="group"><button type="button" class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md bg-layer-transparent text-icon-secondary outline-none not-disabled:not-data-disabled:hover:bg-layer-transparent-hover not-disabled:not-data-disabled:active:bg-layer-transparent-active focus-visible:ring-2 focus-visible:ring-accent-strong data-pressed:bg-layer-transparent-selected disabled:cursor-not-allowed disabled:text-icon-disabled data-disabled:cursor-not-allowed data-disabled:text-icon-disabled disabled:data-pressed:bg-layer-transparent disabled:data-pressed:text-icon-disabled data-disabled:data-pressed:bg-layer-transparent data-disabled:data-pressed:text-icon-disabled h-(--control-height-md) [--node-size:var(--control-glyph-md)] w-(--control-height-md)" tabindex="-1" id="base-ui-_r_hn_" aria-label="Add link"><svg class="shrink-0 h-3.5 w-3.5 shrink-0" width="1em" height="1em" viewBox="0 0 16 16"></svg></button><input tabindex="-1" aria-label="Upload attachments" type="file" /><button type="button" class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md bg-layer-transparent text-icon-secondary outline-none not-disabled:not-data-disabled:hover:bg-layer-transparent-hover not-disabled:not-data-disabled:active:bg-layer-transparent-active focus-visible:ring-2 focus-visible:ring-accent-strong data-pressed:bg-layer-transparent-selected disabled:cursor-not-allowed disabled:text-icon-disabled data-disabled:cursor-not-allowed data-disabled:text-icon-disabled disabled:data-pressed:bg-layer-transparent disabled:data-pressed:text-icon-disabled data-disabled:data-pressed:bg-layer-transparent data-disabled:data-pressed:text-icon-disabled h-(--control-height-md) [--node-size:var(--control-glyph-md)] w-(--control-height-md)" tabindex="0" role="presentation" id="base-ui-_r_hq_" aria-label="Attach"><svg class="shrink-0 h-3.5 w-3.5 shrink-0" width="1em" height="1em" viewBox="0 0 16 16"></svg></button><button type="button" class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md bg-layer-transparent text-icon-secondary outline-none not-disabled:not-data-disabled:hover:bg-layer-transparent-hover not-disabled:not-data-disabled:active:bg-layer-transparent-active focus-visible:ring-2 focus-visible:ring-accent-strong data-pressed:bg-layer-transparent-selected disabled:cursor-not-allowed disabled:text-icon-disabled data-disabled:cursor-not-allowed data-disabled:text-icon-disabled disabled:data-pressed:bg-layer-transparent disabled:data-pressed:text-icon-disabled data-disabled:data-pressed:bg-layer-transparent data-disabled:data-pressed:text-icon-disabled h-(--control-height-md) [--node-size:var(--control-glyph-md)] w-(--control-height-md)" tabindex="-1" id="base-ui-_r_ht_" aria-label="Link pages"><svg class="shrink-0 h-3.5 w-3.5 shrink-0" width="1em" height="1em" viewBox="0 0 16 16"></svg></button></div>
+                              </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </main>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
