@@ -15,6 +15,7 @@ export interface PlaneIssueInfo {
 }
 
 const BUTTON_ID = "solidtime-plane-tracking-btn";
+const GROUP_ID = "solidtime-plane-tracking-group";
 
 /**
  * Checks if the current page is a Plane issue page
@@ -115,126 +116,128 @@ export function getIssueTitleFromDOM(): string | null {
 }
 
 /**
- * Finds the action buttons wrapper where we should inject the Time Tracking button
- * This is the container with the "Add relation" button
+ * Finds the "Add relation" button: icon-only with an aria-label in current
+ * Plane, a labelled text button in older versions
  */
-export function findPlaneActionsWrapper(): HTMLElement | null {
-  // Find all buttons and look for the one with "Add relation" text
-  const buttons = Array.from(document.querySelectorAll("button"));
-  const addRelationButton = buttons.find((btn) => {
-    const text = btn.textContent?.trim();
-    return text === "Add relation";
-  });
-
-  if (!addRelationButton) {
-    return null;
-  }
-
-  // The wrapper is the parent div that contains all these action buttons
-  const wrapper = addRelationButton.closest(
-    ".flex.items-center.flex-wrap.gap-2",
+function findAddRelationButton(): HTMLButtonElement | null {
+  return (
+    document.querySelector<HTMLButtonElement>(
+      'button[aria-label="Add relation"]',
+    ) ??
+    Array.from(document.querySelectorAll("button")).find(
+      (btn) => btn.textContent?.trim() === "Add relation",
+    ) ??
+    null
   );
-
-  return wrapper as HTMLElement;
 }
 
 /**
- * Creates the Time Tracking button by extracting and reusing classes from the "Add relation" button
+ * Finds where the Time Tracking button goes: the work item's actions toolbar,
+ * the row of action buttons in older Plane, or else right below the title
  */
-function createPlaneTimeTrackingButton(
-  issueDescription: string,
-  isTracking: boolean,
-): HTMLElement {
-  // Find the "Add relation" button to copy its structure
-  const buttons = Array.from(document.querySelectorAll("button"));
-  const addRelationButton = buttons.find((btn) => {
-    const text = btn.textContent?.trim();
-    return text === "Add relation";
-  });
+export function findPlaneActionsWrapper(): HTMLElement | null {
+  const addRelationButton = findAddRelationButton();
 
-  if (!addRelationButton) {
-    console.warn(
-      "Solidtime: Could not find 'Add relation' button for class extraction",
+  const toolbar =
+    addRelationButton?.closest<HTMLElement>('[role="toolbar"]') ??
+    document.querySelector<HTMLElement>(
+      '[role="toolbar"][aria-label="Actions"]',
     );
-    // Return a basic button as fallback
-    const button = document.createElement("button");
-    button.id = BUTTON_ID;
-    button.type = "button";
-    button.textContent = isTracking ? "Stop Tracking" : "Start Tracking";
-    button.className = "px-3 py-1.5 rounded border text-sm";
-    return button;
+  if (toolbar) {
+    return toolbar;
   }
 
-  // Get the inner div with the classes
-  const innerDiv = addRelationButton.querySelector(
-    ".h-full.w-min.whitespace-nowrap",
+  const actionsRow = addRelationButton?.closest<HTMLElement>(
+    ".flex.items-center.flex-wrap.gap-2",
   );
-
-  // Create button wrapper (if needed)
-  const buttonWrapper = document.createElement("div");
-  buttonWrapper.className = addRelationButton.parentElement?.className || "";
-
-  // Create button
-  const button = document.createElement("button");
-  button.id = BUTTON_ID;
-  button.type = "button";
-  button.className = addRelationButton.className;
-
-  // Create inner div
-  const innerDivClone = document.createElement("div");
-  if (innerDiv) {
-    innerDivClone.className = innerDiv.className;
-  } else {
-    innerDivClone.className =
-      "h-full w-min whitespace-nowrap flex items-center gap-2 border border-custom-border-200 rounded px-3 py-1.5 cursor-pointer text-custom-text-300 hover:bg-custom-background-80";
+  if (actionsRow) {
+    return actionsRow;
   }
 
-  // Create SVG icon (play/stop)
+  return (
+    document.querySelector("#title-input")?.parentElement?.parentElement ??
+    null
+  );
+}
+
+/**
+ * Creates the play or stop icon
+ */
+function createTrackingIcon(isTracking: boolean): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("width", "16");
   svg.setAttribute("height", "16");
   svg.setAttribute("viewBox", "0 0 16 16");
   svg.setAttribute("fill", "none");
-  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   svg.classList.add("h-3.5", "w-3.5", "flex-shrink-0");
   svg.setAttribute("color", isTracking ? "#DE350B" : "currentColor");
 
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("fill", isTracking ? "#DE350B" : "currentColor");
-
-  if (isTracking) {
-    // Stop icon (square)
-    path.setAttribute(
-      "d",
-      "M4 3C3.44772 3 3 3.44772 3 4V12C3 12.5523 3.44772 13 4 13H12C12.5523 13 13 12.5523 13 12V4C13 3.44772 12.5523 3 12 3H4Z",
-    );
-  } else {
-    // Play icon (triangle)
-    path.setAttribute(
-      "d",
-      "M5.5 3.5C5.5 2.67157 6.42157 2.17157 7.08579 2.58579L12.5858 6.08579C13.1716 6.45098 13.1716 7.54902 12.5858 7.91421L7.08579 11.4142C6.42157 11.8284 5.5 11.3284 5.5 10.5V3.5Z",
-    );
-  }
-
+  path.setAttribute(
+    "d",
+    isTracking
+      ? // Stop icon (square)
+        "M4 3C3.44772 3 3 3.44772 3 4V12C3 12.5523 3.44772 13 4 13H12C12.5523 13 13 12.5523 13 12V4C13 3.44772 12.5523 3 12 3H4Z"
+      : // Play icon (triangle)
+        "M5.5 3.5C5.5 2.67157 6.42157 2.17157 7.08579 2.58579L12.5858 6.08579C13.1716 6.45098 13.1716 7.54902 12.5858 7.91421L7.08579 11.4142C6.42157 11.8284 5.5 11.3284 5.5 10.5V3.5Z",
+  );
   svg.appendChild(path);
+  return svg;
+}
 
-  // Create text span
-  const textSpan = document.createElement("span");
-  textSpan.className = "text-sm font-medium";
-  textSpan.textContent = isTracking ? "Stop Tracking" : "Start Tracking";
+/**
+ * Creates the Time Tracking button, styled like the buttons next to it, inside
+ * its own group so it can be removed as a whole
+ */
+function createPlaneTimeTrackingButton(
+  actionsWrapper: HTMLElement,
+  isTracking: boolean,
+): HTMLElement {
+  const group = document.createElement("div");
+  group.id = GROUP_ID;
 
-  // Assemble the structure
-  innerDivClone.appendChild(svg);
-  innerDivClone.appendChild(textSpan);
-  button.appendChild(innerDivClone);
+  const button = document.createElement("button");
+  button.id = BUTTON_ID;
+  button.type = "button";
 
-  // If the original button has a wrapper, use it
-  if (addRelationButton.parentElement?.classList.contains("relative")) {
-    buttonWrapper.appendChild(button);
-    return buttonWrapper;
+  const text = document.createElement("span");
+  text.textContent = isTracking ? "Stop Tracking" : "Start Tracking";
+
+  if (actionsWrapper.getAttribute("role") === "toolbar") {
+    // Copy the toolbar's labelled button ("Add sub-work item") and its group
+    const template = Array.from(
+      actionsWrapper.querySelectorAll("button"),
+    ).find((btn) => btn.textContent?.trim());
+    group.setAttribute("role", "group");
+    group.className =
+      template?.closest('[role="group"]')?.className ||
+      "flex items-center gap-2";
+    const separator = actionsWrapper.querySelector('[role="separator"]');
+    if (separator) {
+      group.appendChild(separator.cloneNode(false));
+    }
+    button.className = template?.className || "";
+    text.className = template?.querySelector("span")?.className || "text-sm";
+    button.append(createTrackingIcon(isTracking), text);
+    group.appendChild(button);
+    return group;
   }
 
-  return button;
+  // Older Plane: bordered text buttons, each wrapped in a div
+  const addRelationButton = findAddRelationButton();
+  group.className = addRelationButton?.parentElement?.className || "";
+  button.className = addRelationButton?.className || "";
+  const inner = document.createElement("div");
+  inner.className =
+    addRelationButton?.querySelector(".h-full.w-min.whitespace-nowrap")
+      ?.className ||
+    "flex w-min items-center gap-2 whitespace-nowrap rounded border px-3 py-1.5 cursor-pointer";
+  text.className = "text-sm font-medium";
+  inner.append(createTrackingIcon(isTracking), text);
+  button.appendChild(inner);
+  group.appendChild(button);
+  return group;
 }
 
 /**
@@ -252,9 +255,7 @@ export async function injectPlaneTimeTrackingButton(
   }
 
   // Remove existing button if present
-  if (existingButton) {
-    existingButton.remove();
-  }
+  removePlaneTimeTrackingButton();
 
   // Check if there's a current time entry
   let isTracking = false;
@@ -268,7 +269,7 @@ export async function injectPlaneTimeTrackingButton(
   }
 
   // Create the button
-  const button = createPlaneTimeTrackingButton(issueDescription, isTracking);
+  const button = createPlaneTimeTrackingButton(actionsWrapper, isTracking);
 
   // Insert the button at the end of the actions wrapper
   actionsWrapper.appendChild(button);
@@ -381,10 +382,8 @@ async function handlePlaneTrackingClick(
  * Removes the Time Tracking button
  */
 export function removePlaneTimeTrackingButton(): void {
-  const button = document.getElementById(BUTTON_ID);
-  if (button) {
-    button.remove();
-  }
+  document.getElementById(GROUP_ID)?.remove();
+  document.getElementById(BUTTON_ID)?.remove();
 }
 
 /**
