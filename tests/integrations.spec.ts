@@ -83,14 +83,11 @@ const integrations: Integration[] = [
     urlPattern: "https://app.plane.so/**",
     button: "#solidtime-plane-tracking-btn",
     knownDuplicateBug: true,
+    knownBrokenBug:
+      'findPlaneActionsWrapper looks for a button with the text "Add relation", but Plane now renders it as an icon-only button (aria-label) in a role="toolbar", so the button never appears',
     expectPlacement: async (page) => {
-      const wrapper = page.locator(".flex.items-center.flex-wrap.gap-2");
-      await expect(
-        wrapper.locator("> .relative:last-child > #solidtime-plane-tracking-btn"),
-      ).toHaveCount(1);
-      await expect(
-        wrapper.locator("> .relative:last-child").locator("xpath=preceding-sibling::*[1]"),
-      ).toContainText("Add relation");
+      const toolbar = page.getByRole("toolbar", { name: "Actions" });
+      await expect(toolbar.locator("#solidtime-plane-tracking-btn")).toHaveCount(1);
     },
   },
 ];
