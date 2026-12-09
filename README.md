@@ -22,9 +22,9 @@ Track time directly from your project management tools with seamless integration
 
 | Platform | Tracker Position |
 | --- | ----------- |
-| Linear |<img  alt="Screenshot 2025-12-17 at 16 13 10" src="https://github.com/user-attachments/assets/3324196b-61f7-4b66-b2af-b7007de7e3a6" /> |
-| Jira | <img alt="Screenshot 2025-12-17 at 16 22 20" src="https://github.com/user-attachments/assets/d3d24ff0-6a87-44cc-a7f6-0fce459a5456" /> |
-| Plane | <img alt="Screenshot 2025-12-17 at 16 23 54" src="https://github.com/user-attachments/assets/716570b8-7f30-4475-9f42-403ae5894b2e" /> |
+| Linear | <img alt="Linear issue with the solidtime Start Tracking button in the Time Tracking section of the properties sidebar" src="docs/screenshots/linear.png" /> |
+| Jira | <img alt="Jira issue with the solidtime Start Tracking button" src="https://github.com/user-attachments/assets/d3d24ff0-6a87-44cc-a7f6-0fce459a5456" /> |
+| Plane | <img alt="Plane work item with the solidtime Start Tracking button at the end of the actions toolbar" src="docs/screenshots/plane.png" /> |
 
 
 More coming soon!
