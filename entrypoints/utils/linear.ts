@@ -74,13 +74,16 @@ export function getIssueTitleFromDOM(): string | null {
   return null;
 }
 
+// Sidebar section labels: <h3> in current Linear, <span> in older versions
+const SECTION_LABEL = "h3, span";
+
 /**
  * Finds the properties sidebar container where we should inject the time tracking section
  * We look for the direct container that holds sections like "Labels", "Cycle", "Project"
  */
 export function findPropertiesSidebar(): HTMLElement | null {
   // Find all sections that have "Labels", "Cycle", or "Project" text
-  const labelsSections = Array.from(document.querySelectorAll("span")).filter(
+  const labelsSections = Array.from(document.querySelectorAll(SECTION_LABEL)).filter(
     (el) => {
       const text = el.textContent?.trim();
       return text === "Labels" || text === "Cycle" || text === "Project";
@@ -184,8 +187,8 @@ export function observeUrlChanges(callback: () => void): MutationObserver {
  * Extracts classes from existing Linear elements to match their styling
  */
 function extractLinearClasses() {
-  // Find the Project span to use as a template
-  const projectSpan = Array.from(document.querySelectorAll("span")).find(
+  // Find the Project label to use as a template
+  const projectSpan = Array.from(document.querySelectorAll(SECTION_LABEL)).find(
     (el) => el.textContent?.trim() === "Project",
   );
 
@@ -360,7 +363,7 @@ export async function injectTimeTrackingSection(
 
   // Find the Project section and insert after it
   const projectSection = Array.from(container.children).find((child) => {
-    const labelText = child.querySelector("span")?.textContent;
+    const labelText = child.querySelector(SECTION_LABEL)?.textContent;
     return labelText === "Project";
   });
 
