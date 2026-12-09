@@ -48,8 +48,6 @@ const integrations: Integration[] = [
     urlPattern: "https://linear.app/**",
     button: "#solidtime-start-tracking-btn",
     knownDuplicateBug: false,
-    knownBrokenBug:
-      "findPropertiesSidebar looks for <span> labels, but Linear now renders the sidebar labels as <h3>, so the button never appears",
     expectPlacement: async (page) => {
       const section = page.locator("#solidtime-time-tracking-section");
       await expect(section).toHaveCount(1);
