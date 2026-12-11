@@ -18,7 +18,7 @@ const gecko = {
 export default defineConfig({
   modules: ["@wxt-dev/module-vue"],
   manifest: {
-    permissions: ["storage", "identity"],
+    permissions: ["storage", "identity", "scripting"],
     host_permissions: ["<all_urls>"],
     name: "Solidtime",
     description:

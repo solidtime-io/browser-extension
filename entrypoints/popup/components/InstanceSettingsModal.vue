@@ -13,6 +13,11 @@ import {
     defaultClientId,
     logout,
 } from "../../utils/oauth";
+import {
+    getSelfHostedPlaneOrigin,
+    normalizePlaneUrl,
+    setSelfHostedPlaneOrigin,
+} from "../../utils/selfHostedPlane";
 import { useQueryClient } from "@tanstack/vue-query";
 import { ref, watch } from "vue";
 
@@ -37,6 +42,14 @@ const queryClient = useQueryClient();
 
 const tempEndpoint = ref(endpoint.value);
 const tempClientId = ref(clientId.value);
+const tempPlaneUrl = ref("");
+const planeUrlError = ref("");
+
+async function loadPlaneUrl() {
+    tempPlaneUrl.value = await getSelfHostedPlaneOrigin();
+    planeUrlError.value = "";
+}
+loadPlaneUrl();
 
 // Discard unsaved edits from a previously closed modal
 watch(
@@ -45,6 +58,7 @@ watch(
         if (show) {
             tempEndpoint.value = endpoint.value;
             tempClientId.value = clientId.value;
+            loadPlaneUrl();
         }
     },
 );
@@ -61,7 +75,16 @@ function resetClientId() {
     tempClientId.value = defaultClientId;
 }
 
-function submit() {
+async function submit() {
+    const planeOrigin = normalizePlaneUrl(tempPlaneUrl.value);
+    if (tempPlaneUrl.value.trim() && !planeOrigin) {
+        planeUrlError.value =
+            "Enter the full URL including http:// or https://, e.g. https://plane.example.com";
+        return;
+    }
+    planeUrlError.value = "";
+    await setSelfHostedPlaneOrigin(planeOrigin ?? "");
+
     // remove last character if it is a slash
     if (tempEndpoint.value[tempEndpoint.value.length - 1] === "/") {
         tempEndpoint.value = tempEndpoint.value.slice(0, -1);
@@ -146,6 +169,33 @@ function submit() {
                     required
                     @keydown.enter="submit()"
                 />
+            </div>
+
+            <div class="mt-4 text-sm text-muted flex flex-col justify-center">
+                <InputLabel
+                    for="selfHostedPlaneUrl"
+                    value="Self-hosted Plane URL (optional)"
+                />
+                <TextInput
+                    id="selfHostedPlaneUrl"
+                    v-model="tempPlaneUrl"
+                    name="selfHostedPlaneUrl"
+                    type="text"
+                    placeholder="https://plane.example.com"
+                    class="mt-2 block w-full"
+                    @keydown.enter="submit()"
+                />
+                <div
+                    v-if="planeUrlError"
+                    class="mt-2 text-xs text-red-400"
+                    role="alert"
+                >
+                    {{ planeUrlError }}
+                </div>
+                <div v-else class="mt-2 text-xs">
+                    Shows the tracking button on your own Plane instance.
+                    Reload open Plane tabs after saving.
+                </div>
             </div>
 
         </div>

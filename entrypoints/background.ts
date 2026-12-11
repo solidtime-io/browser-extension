@@ -1,4 +1,59 @@
+import {
+  SELF_HOSTED_PLANE_URL_KEY,
+  getSelfHostedPlaneOrigin,
+  planeMatchPattern,
+} from "./utils/selfHostedPlane";
+
+const SELF_HOSTED_PLANE_SCRIPT_ID = "solidtime-self-hosted-plane";
+
+/**
+ * Runs the content script on the self-hosted Plane configured in the popup.
+ * The address is only known at runtime, so it can't be part of the manifest.
+ */
+async function syncSelfHostedPlaneScript() {
+  const origin = await getSelfHostedPlaneOrigin();
+
+  const registered = await browser.scripting.getRegisteredContentScripts({
+    ids: [SELF_HOSTED_PLANE_SCRIPT_ID],
+  });
+  if (registered.length > 0) {
+    await browser.scripting.unregisterContentScripts({
+      ids: [SELF_HOSTED_PLANE_SCRIPT_ID],
+    });
+  }
+
+  if (!origin) {
+    return;
+  }
+
+  await browser.scripting.registerContentScripts([
+    {
+      id: SELF_HOSTED_PLANE_SCRIPT_ID,
+      matches: [planeMatchPattern(origin)],
+      js: ["content-scripts/content.js"],
+      runAt: "document_idle",
+    },
+  ]);
+}
+
 export default defineBackground(() => {
+  // One sync at a time, so a quick change can't register the script twice
+  let planeScriptSync: Promise<void> = Promise.resolve();
+  const queuePlaneScriptSync = () => {
+    planeScriptSync = planeScriptSync
+      .then(syncSelfHostedPlaneScript)
+      .catch((error) => {
+        console.error("Failed to register the self-hosted Plane script:", error);
+      });
+  };
+
+  queuePlaneScriptSync();
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && SELF_HOSTED_PLANE_URL_KEY in changes) {
+      queuePlaneScriptSync();
+    }
+  });
+
   // OAuth state
   let oauthState = "";
   let oauthVerifier = "";
