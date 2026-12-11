@@ -14,8 +14,20 @@ const fixture = (name: string) =>
 
 // Only used inside the extension's service worker
 declare const chrome: {
-  storage: { local: { set(items: Record<string, string>): Promise<void> } };
+  storage: {
+    local: {
+      set(items: Record<string, string>): Promise<void>;
+      get(key: string): Promise<Record<string, string>>;
+      remove(keys: string[]): Promise<void>;
+    };
+  };
+  scripting: {
+    getRegisteredContentScripts(): Promise<{ id: string; matches?: string[] }[]>;
+  };
 };
+
+// A Plane the extension only knows about through its settings
+const SELF_HOSTED_PLANE = "http://plane.acme.test:8088";
 
 const ORGANIZATION_ID = "9c4b4b5e-3f2a-4d7e-9a51-1d7c0f3e6a01";
 const MEMBER_ID = "2f6f8a3c-5b1d-4e9a-8c7e-6a4b3d2c1e02";
@@ -38,6 +50,15 @@ interface Integration {
   // The element the button has to end up in, and what it should come right after
   expectPlacement: (page: Page) => Promise<void>;
 }
+
+const planePlacement = async (page: Page) => {
+  const toolbar = page.getByRole("toolbar", { name: "Actions" });
+  await expect(toolbar.locator("#solidtime-plane-tracking-btn")).toHaveCount(1);
+  // In its own group at the end of the toolbar
+  await expect(
+    toolbar.locator("> [role=group]:last-child #solidtime-plane-tracking-btn"),
+  ).toHaveCount(1);
+};
 
 const integrations: Integration[] = [
   {
@@ -83,14 +104,16 @@ const integrations: Integration[] = [
     urlPattern: "https://app.plane.so/**",
     button: "#solidtime-plane-tracking-btn",
     knownDuplicateBug: true,
-    expectPlacement: async (page) => {
-      const toolbar = page.getByRole("toolbar", { name: "Actions" });
-      await expect(toolbar.locator("#solidtime-plane-tracking-btn")).toHaveCount(1);
-      // In its own group at the end of the toolbar
-      await expect(
-        toolbar.locator("> [role=group]:last-child #solidtime-plane-tracking-btn"),
-      ).toHaveCount(1);
-    },
+    expectPlacement: planePlacement,
+  },
+  {
+    name: "Plane (self-hosted)",
+    fixture: "plane-issue.html",
+    url: (issue) => `${SELF_HOSTED_PLANE}/acme/browse/${issue.id}/`,
+    urlPattern: `${SELF_HOSTED_PLANE}/**`,
+    button: "#solidtime-plane-tracking-btn",
+    knownDuplicateBug: true,
+    expectPlacement: planePlacement,
   },
 ];
 
@@ -175,15 +198,24 @@ const test = base.extend<{ context: BrowserContext; api: FakeSolidtime }>({
     let [worker] = context.serviceWorkers();
     worker ??= await context.waitForEvent("serviceworker");
     await worker.evaluate(
-      ([organizationId, memberId]) =>
+      ([organizationId, memberId, planeUrl]) =>
         chrome.storage.local.set({
           access_token: "test-access-token",
           refresh_token: "",
           current_organization_id: organizationId,
           currentMembershipId: memberId,
+          self_hosted_plane_url: planeUrl,
         }),
-      [ORGANIZATION_ID, MEMBER_ID],
+      [ORGANIZATION_ID, MEMBER_ID, SELF_HOSTED_PLANE],
     );
+    // The background script registers the content script for that address
+    await expect
+      .poll(() =>
+        worker.evaluate(async () =>
+          (await chrome.scripting.getRegisteredContentScripts()).map((script) => script.id),
+        ),
+      )
+      .toEqual(["solidtime-self-hosted-plane"]);
     await use(context);
     await context.close();
   },
@@ -192,6 +224,54 @@ const test = base.extend<{ context: BrowserContext; api: FakeSolidtime }>({
     await api.install(context);
     await use(api);
   },
+});
+
+test("ignores other ports on the self-hosted Plane host", async ({ context, api }) => {
+  // The match pattern can't carry the port, so the content script checks it
+  const otherApp = "http://plane.acme.test:3000";
+  await context.route(`${otherApp}/**`, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: fixture("plane-issue.html"),
+    }),
+  );
+  const page = await context.newPage();
+  await page.goto(`${otherApp}/acme/browse/${FIRST.id}/`);
+  await expect(page.getByRole("toolbar", { name: "Actions" })).toBeVisible();
+  await page.waitForTimeout(1000);
+  await expect(page.locator("#solidtime-plane-tracking-btn")).toHaveCount(0);
+});
+
+test("saves the self-hosted Plane URL from the instance settings", async ({ context }) => {
+  const [worker] = context.serviceWorkers();
+  // Logged out, the popup only shows the login screen with its settings link
+  await worker.evaluate(() => chrome.storage.local.remove(["access_token"]));
+  const page = await context.newPage();
+  await page.goto(new URL("/popup.html", worker.url()).href);
+  await page.getByRole("button", { name: "Instance Settings" }).click();
+
+  const field = page.getByLabel("Self-hosted Plane URL (optional)");
+  await expect(field).toHaveValue(SELF_HOSTED_PLANE);
+
+  // Without a scheme the origin can't be known
+  await field.fill("plane.other.test:9000");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("alert")).toContainText("http:// or https://");
+
+  await field.fill("http://plane.other.test:9000/acme/projects/");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Instance Settings" })).toBeHidden();
+
+  expect(
+    await worker.evaluate(() => chrome.storage.local.get("self_hosted_plane_url")),
+  ).toEqual({ self_hosted_plane_url: "http://plane.other.test:9000" });
+  await expect
+    .poll(() =>
+      worker.evaluate(async () =>
+        (await chrome.scripting.getRegisteredContentScripts()).map((script) => script.matches),
+      ),
+    )
+    .toEqual([["*://plane.other.test/*"]]);
 });
 
 for (const integration of integrations) {

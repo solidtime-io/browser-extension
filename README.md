@@ -29,6 +29,10 @@ Track time directly from your project management tools with seamless integration
 
 More coming soon!
 
+### Self-hosted Plane
+
+Running your own Plane? Open the extension's instance settings, enter its address under **Self-hosted Plane URL** and reload your Plane tabs. The tracking button then shows up on your instance as well.
+
 ## Setup
 
 ### For Self-Hosted Instances

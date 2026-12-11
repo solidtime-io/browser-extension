@@ -33,6 +33,8 @@ import {
   removePlaneTimeTrackingButton,
 } from "./utils/plane";
 
+import { getSelfHostedPlaneOrigin } from "./utils/selfHostedPlane";
+
 export default defineContentScript({
   matches: [
     "*://linear.app/*",
@@ -52,6 +54,14 @@ export default defineContentScript({
       initializeJira();
     } else if (isPlane) {
       initializePlane();
+    } else {
+      // Registered by the background script for a self-hosted Plane. The match
+      // pattern has no port, so make sure this really is the configured origin.
+      void getSelfHostedPlaneOrigin().then((origin) => {
+        if (origin && origin === window.location.origin) {
+          initializePlane();
+        }
+      });
     }
   },
 });
